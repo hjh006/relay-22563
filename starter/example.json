@@ -1,0 +1,1 @@
+{"parents":{"B":["A"],"A":[]},"events":[[0,"take","A","w",5],[6,"take","A","w",5],[7,"finish","A","w",1,"old"],[8,"finish","A","w",2,"new"],[8,"reopen"],[8,"finish","A","w",2,"new"]]}

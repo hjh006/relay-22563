@@ -1,0 +1,12 @@
+Frozen files: 13
+starter       0/1 legacy=True snapshot=True behavior=BLOCK
+reference     1/1 legacy=True snapshot=True behavior=PASS
+no_fence      0/1 legacy=True snapshot=True behavior=BLOCK
+inclusive     1/1 legacy=True snapshot=True behavior=PASS
+lost_wakes    0/1 legacy=True snapshot=True behavior=BLOCK
+resurrect     1/1 legacy=True snapshot=True behavior=PASS
+twice         0/1 legacy=False snapshot=False behavior=BLOCK
+shrink        1/1 legacy=True snapshot=True behavior=PASS
+shallow_dump  1/1 legacy=True snapshot=False behavior=BLOCK
+trial         1/1 legacy=True snapshot=True behavior=PASS
+Replay complete: runs/report.json runs/leases.csv

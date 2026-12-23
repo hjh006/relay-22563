@@ -1,0 +1,10 @@
+test_basic (test_existing.Existing.test_basic) ... ok
+test_cancel (test_existing.Existing.test_cancel) ... ok
+test_expiry_and_snapshot_branches (test_regression.Regression.test_expiry_and_snapshot_branches) ... ok
+test_join_does_not_resurrect_cancelled_child (test_regression.Regression.test_join_does_not_resurrect_cancelled_child) ... ok
+test_same_worker_after_reissue (test_regression.Regression.test_same_worker_after_reissue) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK

@@ -1,0 +1,3 @@
+Frozen files: 13
+candidate    51/51 legacy=True snapshot=True behavior=PASS
+Replay complete: runs/report.json runs/leases.csv

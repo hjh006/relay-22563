@@ -1,0 +1,14 @@
+test_basic (test_existing.Existing.test_basic) ... ok
+test_cancel (test_existing.Existing.test_cancel) ... ok
+test_cancel_running_parent (test_regression.Regressions.test_cancel_running_parent) ... ok
+test_fan_in_sorted_release_and_cancelled_sibling (test_regression.Regressions.test_fan_in_sorted_release_and_cancelled_sibling) ... ok
+test_global_half_open_expiry_and_same_tick_retake (test_regression.Regressions.test_global_half_open_expiry_and_same_tick_retake) ... ok
+test_independent_json_clones_keep_release_history (test_regression.Regressions.test_independent_json_clones_keep_release_history) ... ok
+test_rejection_priority_and_no_side_effects (test_regression.Regressions.test_rejection_priority_and_no_side_effects) ... ok
+test_retake_same_worker_and_replay (test_regression.Regressions.test_retake_same_worker_and_replay) ... ok
+test_short_renewal_cannot_shorten_existing_lease (test_regression.Regressions.test_short_renewal_cannot_shorten_existing_lease) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+OK

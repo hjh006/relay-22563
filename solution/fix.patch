@@ -1,0 +1,90 @@
+--- a/engine.py
++++ b/engine.py
+@@ -12,13 +12,14 @@
+ 
+     def dump(self):
+         return deepcopy({"parents": self.parents, "jobs": self.jobs,
+-                         "commits": self.commits})
++                         "commits": self.commits, "released": self.released})
+ 
+     @classmethod
+     def load(cls, blob):
+         state = cls(blob["parents"])
+         state.jobs = deepcopy(blob["jobs"])
+         state.commits = deepcopy(blob["commits"])
++        state.released = deepcopy(blob["released"])
+         return state
+ 
+     def step(self, row):
+@@ -46,16 +47,21 @@
+                 return "busy"
+             job[:] = ["running", number + 1, worker, t + value]
+             return "taken"
++        # A worker name can be reused. Fence by generation before checking ownership.
++        if value != number:
++            return "stale"
+         if status != "running":
+             return "inactive"
+         if worker != owner:
+             return "wrong_worker"
+         if action == "renew":
+-            job[3] = t + arg
++            job[3] = max(expiry, t + arg)
+             return "renewed"
+         job[:] = ["done", number, None, None]
+         self.commits.append([key, number, arg])
+         for child, deps in sorted(self.parents.items()):
++            if self.jobs[child][0] != "blocked":
++                continue
+             if key in deps and all(self.jobs[p][0] == "done" for p in deps):
+                 self.jobs[child][0] = "ready"
+                 self.released.append(child)
+--- /dev/null
++++ b/test_regression.py
+@@ -0,0 +1,46 @@
++import json
++import unittest
++
++from engine import LeaseBook
++
++
++def restart(book):
++    return LeaseBook.load(json.loads(json.dumps(book.dump())))
++
++
++class Regression(unittest.TestCase):
++    def test_same_worker_after_reissue(self):
++        b = LeaseBook({"A": [], "B": ["A"]})
++        b.step([0, "take", "A", "w", 5])
++        b.step([6, "take", "A", "w", 5])
++        for cmd in ("finish", "renew"):
++            arg = "old" if cmd == "finish" else 100
++            snap = b.step([7, cmd, "A", "w", 1, arg])
++            self.assertEqual(snap["code"], "stale")
++            self.assertEqual(snap["jobs"]["B"][0], "blocked")
++            self.assertEqual(snap["commits"], [])
++            self.assertEqual(snap["jobs"]["A"][3], 11)
++        self.assertEqual(b.step([8, "finish", "A", "w", 2, "ok"])["released"], ["B"])
++        b = restart(restart(b))
++        last = b.step([9, "finish", "A", "w", 2, "other"])
++        self.assertEqual(last["commits"], [["A", 2, "ok"]])
++        self.assertEqual(last["released"], ["B"])
++        self.assertEqual(last["code"], "terminal")
++
++    def test_expiry_and_snapshot_branches(self):
++        b = LeaseBook({"a": []})
++        b.step([0, "take", "a", "x", 6])
++        b.step([1, "renew", "a", "x", 1, 1])
++        left, right = restart(b), restart(b)
++        left.step([5, "cancel", "a"])
++        self.assertEqual(right.step([5, "finish", "a", "x", 1, "ok"])["code"], "committed")
++        self.assertEqual(b.step([6, "renew", "a", "x", 1, 3])["code"], "inactive")
++
++    def test_join_does_not_resurrect_cancelled_child(self):
++        q = LeaseBook({"z": ["p", "q"], "b": ["p"], "q": [], "p": [], "a": ["p"]})
++        q.step([0, "cancel", "z"])
++        for k in ("q", "p"):
++            q.step([1, "take", k, "w", 8])
++            out = q.step([1, "finish", k, "w", 1, k])
++        self.assertEqual(out["jobs"]["z"][0], "cancelled")
++        self.assertEqual(out["released"], ["a", "b"])
